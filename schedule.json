@@ -1,13 +1,39 @@
 {
   "base_url": "https://raw.githubusercontent.com/adiixiii1/mereto-stories/main/",
   "ig_user_id": "30671615215772013",
+  "default_hour_ist": 20,
+  "window_ist": [
+    9,
+    22
+  ],
   "days": {
-    "2026-12-14": ["1-mon-a.jpg", "1-mon-b.jpg"],
-    "2026-12-15": ["2-tue-a.jpg", "2-tue-b.jpg"],
-    "2026-12-16": ["3-wed-a.jpg", "3-wed-b.jpg"],
-    "2026-12-17": ["4-thu-a.jpg", "4-thu-b.jpg"],
-    "2026-12-18": ["5-fri-a.jpg", "5-fri-b.jpg"],
-    "2026-12-19": ["6-sat-a.jpg", "6-sat-b.jpg"],
-    "2026-12-20": ["7-sun-a.jpg", "7-sun-b.jpg"]
+    "2026-12-14": [
+      "1-mon-a.jpg",
+      "1-mon-b.jpg"
+    ],
+    "2026-12-15": [
+      "2-tue-a.jpg",
+      "2-tue-b.jpg"
+    ],
+    "2026-12-16": [
+      "3-wed-a.jpg",
+      "3-wed-b.jpg"
+    ],
+    "2026-12-17": [
+      "4-thu-a.jpg",
+      "4-thu-b.jpg"
+    ],
+    "2026-12-18": [
+      "5-fri-a.jpg",
+      "5-fri-b.jpg"
+    ],
+    "2026-12-19": [
+      "6-sat-a.jpg",
+      "6-sat-b.jpg"
+    ],
+    "2026-12-20": [
+      "7-sun-a.jpg",
+      "7-sun-b.jpg"
+    ]
   }
 }

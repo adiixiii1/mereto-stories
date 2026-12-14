@@ -2,7 +2,9 @@ name: Post Mereto Stories
 
 on:
   schedule:
-    - cron: "0 14 * * *"   # 14:00 UTC = 7:30 PM IST, daily
+    # Every hour from 9:00 to 22:00 IST (03:30-16:30 UTC). The script posts once a day, at the hour
+    # most followers are online (Instagram's online_followers report), or default_hour_ist until that exists.
+    - cron: "30 3-16 * * *"
   workflow_dispatch:
     inputs:
       date:

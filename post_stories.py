@@ -51,16 +51,57 @@ def execute(account, slug, arguments):
     return inner
 
 
+IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+
+
+def best_hour(account, sched):
+    """Hour (IST) when most followers are online, from Instagram's online_followers report.
+    Instagram only gives this data at 100+ followers; until then use the schedule's default hour."""
+    default = int(sched.get("default_hour_ist", 20))
+    lo, hi = sched.get("window_ist", [9, 22])
+    try:
+        from zoneinfo import ZoneInfo
+        r = execute(account, "INSTAGRAM_GET_USER_INSIGHTS", {"metric": ["online_followers"], "period": "lifetime"})
+        rows = r.get("data") if isinstance(r.get("data"), list) else []
+        counts = (rows[0]["values"][-1]["value"] if rows else {}) or {}
+        if not counts:
+            print(f"online_followers not available yet; default {default}:00 IST")
+            return default
+        # Instagram reports these hours in Pacific time; convert to IST.
+        now = datetime.datetime.now(ZoneInfo("America/Los_Angeles"))
+        by_ist = {}
+        for h, n in counts.items():
+            pt = now.replace(hour=int(h), minute=0, second=0, microsecond=0)
+            ih = pt.astimezone(IST).hour
+            by_ist[ih] = by_ist.get(ih, 0) + int(n)
+        inside = {h: n for h, n in by_ist.items() if lo <= h <= hi} or by_ist
+        best = max(inside, key=inside.get)
+        print(f"followers online by IST hour: {dict(sorted(by_ist.items()))} -> post at {best}:00 IST")
+        return best
+    except Exception as e:
+        print(f"could not read online_followers ({e}); default {default}:00 IST")
+        return default
+
+
 def main():
-    ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
-    today = (sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else datetime.datetime.now(ist).strftime("%Y-%m-%d"))
+    now = datetime.datetime.now(IST)
+    forced = len(sys.argv) > 1 and bool(sys.argv[1])
+    today = sys.argv[1] if forced else now.strftime("%Y-%m-%d")
     sched = json.load(open(os.path.join(HERE, "schedule.json"), encoding="utf-8"))
     files = sched["days"].get(today)
     if not files:
         print(f"{today}: nothing scheduled")
         return
     done = open(LOG, encoding="utf-8").read() if os.path.exists(LOG) else ""
+    if all(f"{today} {f} POSTED" in done for f in files):
+        print(f"{today}: already posted")
+        return
     account = instagram_account()
+    if not forced:
+        target = best_hour(account, sched)
+        if now.hour < target:
+            print(f"{today}: not yet, posting at {target}:00 IST (now {now:%H:%M})")
+            return
     for f in files:
         if f"{today} {f} POSTED" in done:
             print(f"{today} {f} already posted")
