@@ -26,7 +26,7 @@ jobs:
           python-version: "3.12"
       - name: Post today's Stories
         env:
-          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
+          COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY || secrets.COMPOSIOAPIKEY }}
           COMPOSIO_CONNECTED_ACCOUNT_ID: ${{ secrets.COMPOSIO_CONNECTED_ACCOUNT_ID }}
         run: python post_stories.py "${{ inputs.date }}"
       - name: Save posted.log
