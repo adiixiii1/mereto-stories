@@ -108,13 +108,17 @@ def main():
             continue
         url = sched["base_url"] + f
         try:
+            video = f.endswith(".mp4")
+            ok_types = ("video/mp4", "application/octet-stream") if video else ("image/jpeg",)
             with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30) as r:
-                if r.status != 200 or "image/jpeg" not in r.headers.get("Content-Type", ""):
-                    raise RuntimeError(f"bad image url {r.status}")
+                if r.status != 200 or not r.headers.get("Content-Type", "").startswith(ok_types):
+                    raise RuntimeError(f"bad media url {r.status} {r.headers.get('Content-Type')}")
+            media = {"video_url": url} if video else {"image_url": url}
             c = execute(account, "INSTAGRAM_POST_IG_USER_MEDIA",
-                        {"ig_user_id": sched["ig_user_id"], "image_url": url, "media_type": "STORIES"})
+                        {"ig_user_id": sched["ig_user_id"], **media, "media_type": "STORIES"})
             p = execute(account, "INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH",
-                        {"ig_user_id": sched["ig_user_id"], "creation_id": str(c["id"]), "max_wait_seconds": 120})
+                        {"ig_user_id": sched["ig_user_id"], "creation_id": str(c["id"]),
+                         "max_wait_seconds": 240 if video else 120})
             log(f"{today} {f} POSTED {p.get('id')}")
         except Exception as e:  # stop on the first failure; never retry a publish blindly
             log(f"{today} {f} FAILED {str(e)[:200]}")
