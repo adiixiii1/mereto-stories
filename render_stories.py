@@ -20,6 +20,7 @@ W, H, DUR, FPS = 1080, 1920, 10, 30
 
 # frame -> (highlight pill, optional sub-callout, centre y of pill, track, music start offset s)
 PLAN = {
+    "1-mon-b": ("SCAN · PAY · EARN COINS", None, 1250, "lofi", 6),
     "2-tue-a": ("SCAN · PAY · EARN", "Tap → for steps 4 & 5", 1330, "hype", 0),
     "2-tue-b": ("FREE COFFEE", "Collect 6 stamps to unlock", 960, "hype", 10),
     "3-wed-a": ("GUESS THE REWARD", "Answer on the next story →", 1350, "hype", 20),
