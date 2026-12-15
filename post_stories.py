@@ -7,7 +7,7 @@ so a file is never posted twice.
 import datetime, json, os, sys, urllib.error, urllib.request
 
 API = "https://backend.composio.dev/api/v3"
-KEY = os.environ["COMPOSIO_API_KEY"]
+KEY = os.environ.get("COMPOSIO_API_KEY", "")
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.path.join(HERE, "posted.log")
 
@@ -35,7 +35,10 @@ def instagram_account():
     if acc_id:
         items = [a for a in items if a.get("id") == acc_id] or [{"id": acc_id}]
     if not items:
-        raise RuntimeError("No active Instagram connection in Composio")
+        raise RuntimeError("No active Instagram connection in the Composio project of this API key. "
+                           "Use the API key from the same Composio project/org where Instagram (mereto.in) is connected, "
+                           "or set the COMPOSIO_CONNECTED_ACCOUNT_ID secret.")
+    print(f"Composio Instagram account: {items[0].get('id')}")
     return items[0]
 
 
@@ -126,4 +129,13 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        if not KEY.strip():
+            raise RuntimeError("COMPOSIO_API_KEY secret is empty or missing")
+        main()
+    except SystemExit:
+        raise
+    except Exception as e:  # make setup errors visible in posted.log (public), not only in the Actions log
+        d = datetime.datetime.now(IST).strftime("%Y-%m-%d %H:%M")
+        log(f"{d} FAILED setup: {str(e)[:300]}")
+        sys.exit(1)

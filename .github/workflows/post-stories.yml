@@ -5,6 +5,9 @@ on:
     # Every hour from 9:00 to 22:00 IST (03:30-16:30 UTC). The script posts once a day, at the hour
     # most followers are online (Instagram's online_followers report), or default_hour_ist until that exists.
     - cron: "30 3-16 * * *"
+    # GitHub often skips busy-hour schedules, so add extra chances in the evening (19:15-22:15 IST).
+    - cron: "45 13-16 * * *"
+    - cron: "15 14-16 * * *"
   workflow_dispatch:
     inputs:
       date:
